@@ -738,9 +738,10 @@ function liveTick(){
     }
   }).catch(function(e){
     LIVE.fail++;
-    liveBarRender('err', '<b>● 拉取失败</b>（第 '+LIVE.fail+' 轮，已重试 3 次）：'+esc(e.message || '网络异常')
-      + (LIVE.market === 'closed' ? ' · 画面仍为上交易日收盘数据' : (LIVE.lastOk ? ' · 画面仍为 '+LIVE.lastHms+' 的数据' : ''))
-      + ' · 30 秒后自动重连');
+    /* 文案保持稳定（不带轮次数字），避免每轮重试都重建这条状态栏 */
+    liveBarRender('err', '<b>● 拉取失败，自动重试中</b>：' + esc(e.message || '网络异常')
+      + (LIVE.market === 'closed' ? ' · 画面仍为上交易日收盘数据' : (LIVE.lastOk ? ' · 画面仍为 ' + LIVE.lastHms + ' 的数据' : ''))
+      + ' · 30 秒后重连');
   });
 }
 function renderLive(snap, qdate, isToday){
@@ -894,7 +895,7 @@ document.getElementById('mLive').onclick = function(){
   if (LIVE.timer) clearInterval(LIVE.timer);
   LIVE.timer = setInterval(liveTick, 30000);
   if (LIVE.uiTimer) clearInterval(LIVE.uiTimer);
-  LIVE.uiTimer = setInterval(liveBarTick, 1000);
+  LIVE.uiTimer = setInterval(liveBarTick, 3000);
 };
 document.getElementById('mToday').onclick = function(){ enterToday(); };
 
